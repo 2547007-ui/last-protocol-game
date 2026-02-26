@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Last Protocol - Survival Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* BASE STYLES */
+*{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth;transition:all 0.3s ease;}
+body{ background:#0a0a0a; color:white; font-family:Poppins; overflow-x:hidden; animation:fadePage 1.5s ease-in;}
+@keyframes fadePage{ from{opacity:0} to{opacity:1} }
+
+nav{position:fixed;width:100%;display:flex;justify-content:space-between;padding:15px 40px;background:rgba(0,0,0,0.7);z-index:1000}
+nav h2{font-family:Orbitron;color:#ff0055}
+nav a{color:white;margin-left:20px;text-decoration:none}
+
+.hero{
+  height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; position:relative; overflow:hidden; background:radial-gradient(circle at 30% 30%, #1a1a1a, #000);
+}
+.hero::before{
+  content:""; position:absolute; width:600px; height:600px; background:radial-gradient(circle, #ff0055 0%, transparent 70%); top:-200px; left:-200px; animation:moveGlow 8s linear infinite alternate; opacity:0.4;
+}
+.hero::after{
+  content:""; position:absolute; width:500px; height:500px; background:radial-gradient(circle, #00f2ff 0%, transparent 70%); bottom:-200px; right:-200px; animation:moveGlow2 10s linear infinite alternate; opacity:0.4;
+}
+@keyframes moveGlow{ from{transform:translate(0,0)} to{transform:translate(200px,150px)} }
+@keyframes moveGlow2{ from{transform:translate(0,0)} to{transform:translate(-200px,-150px)} }
+.hero h1{ font-family:Orbitron; font-size:50px; color:#ff0055; text-shadow:0 0 10px #ff0055, 0 0 25px #ff0055; animation:floatText 3s ease-in-out infinite alternate; }
+@keyframes floatText{ from{transform:translateY(0px)} to{transform:translateY(-15px)} }
+.hero p{ margin-top:10px; color:#00f2ff; animation:pulseText 2s infinite alternate; }
+@keyframes pulseText{ from{opacity:0.6} to{opacity:1} }
+.hero button{ padding:12px 30px; background:#00f2ff; border:none; border-radius:30px; cursor:pointer; font-weight:bold; margin-top:20px; transition:0.3s; }
+.hero button:hover{ transform:scale(1.1); box-shadow:0 0 15px #00f2ff; }
+
+section{ padding:100px 10%; opacity:0; transform:translateY(40px); transition:all 1s ease; } 
+section.active{ opacity:1; transform:translateY(0); }
+
+h2{margin-bottom:20px}
+
+table{width:100%;border-collapse:collapse;margin-top:20px} 
+th,td{padding:10px;border:1px solid #222;text-align:center} 
+tbody tr{animation:slideUp 0.5s ease} 
+.top-player{background:#ffd70033;color:#ffd700;font-weight:bold}
+
+form{max-width:500px;margin:auto;display:flex;flex-direction:column;gap:10px} 
+input,select{padding:10px;border:none;border-radius:5px} 
+
+.game-box{ margin-top:40px; padding:20px; border:1px solid #ff0055; border-radius:10px; transition:0.3s; } 
+.game-box:hover{ box-shadow:0 0 20px #ff0055; } 
+button{ margin-top:10px; padding:8px 15px; border:none; border-radius:5px; background:#00f2ff; font-weight:bold; cursor:pointer; transition:0.3s; } 
+button:hover{ transform:scale(1.05); box-shadow:0 0 15px #00f2ff; } 
+
+.memory-grid{display:grid;grid-template-columns:repeat(4,60px);gap:10px;margin:15px 0} 
+.memory-tile{width:60px;height:60px;background:#222;border-radius:8px;cursor:pointer;transition:0.3s} 
+.memory-tile.active{background:#00f2ff} 
+
+.reaction-box{width:200px;height:100px;background:red;margin:15px auto;display:flex;justify-content:center;align-items:center;cursor:pointer;border-radius:10px;transition:0.3s} 
+
+.target-area{position:relative;width:100%;height:200px;background:#111;margin-top:10px} 
+.target{position:absolute;width:40px;height:40px;background:#ff0055;border-radius:50%;cursor:pointer} 
+
+#musicToggle,#themeToggle{ position:fixed; bottom:20px; right:20px; background:#ff0055; color:white; padding:10px 20px; border-radius:30px; cursor:pointer; z-index:1000; transition:0.3s; margin-left:10px;} 
+#musicToggle:hover,#themeToggle:hover{ transform:scale(1.1); box-shadow:0 0 20px #ff0055; } 
+
+.win-glow{ animation:glow 1s infinite alternate; } 
+@keyframes glow{ from{box-shadow:0 0 10px #00f2ff} to{box-shadow:0 0 25px #00f2ff} } 
+
+@keyframes slideDown{ from{transform:translateY(-50px);opacity:0} to{transform:translateY(0);opacity:1} } 
+@keyframes slideUp{ from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} } 
+@keyframes fadeIn{ from{opacity:0} to{opacity:1} } 
+
+/* LIGHT THEME */
+body.light{ background:#f5f5f5; color:#111; }
+body.light nav{ background:rgba(255,255,255,0.9); }
+body.light nav h2{ color:#ff0055; }
+body.light nav a{ color:#111; }
+body.light .hero{ background:radial-gradient(circle at 30% 30%, #ddd, #aaa); }
+body.light .hero h1{ color:#ff0055; text-shadow:0 0 10px #ff0055,0 0 15px #ff0055; }
+body.light .hero p{ color:#0077ff; }
+body.light .hero::before{ background:radial-gradient(circle,#ff0055 0%,transparent 70%); }
+body.light .hero::after{ background:radial-gradient(circle,#0077ff 0%,transparent 70%); }
+body.light .game-box{ border:1px solid #ff0055; background:#fff; color:#111; }
+body.light .memory-tile{ background:#ccc; }
+body.light .memory-tile.active{ background:#0077ff; }
+body.light .reaction-box{ background:#0077ff; color:#fff; }
+body.light .target-area{ background:#eee; }
+body.light .target{ background:#ff0055; }
+body.light input,body.light select{ background:#fff; color:#111; border:1px solid #ccc; }
+</style>
+</head>
+<body>
+
+<button id="musicToggle" onclick="toggleMusic()">🔊 Music ON</button>
+<button id="themeToggle" onclick="toggleTheme()">🌞 Light Mode</button>
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/audio/2023/03/14/audio_9d0f6fbb93.mp3" type="audio/mp3">
+</audio>
+
+<nav>
+  <h2>LAST PROTOCOL</h2>
+  <div>
+    <a href="#games">Games</a>
+    <a href="#register">Register</a>
+    <a href="#leaderboard">Leaderboard</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>ENTER THE ARENA</h1>
+  <p>Compete. Survive. Become the Champion.</p>
+  <button onclick="document.getElementById('register').scrollIntoView()">Join Now</button>
+</div>
+
+<section id="register">
+  <h2>Full Registration Form</h2>
+  <form id="regForm">
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="email" id="email" placeholder="Email Address" required>
+    <input type="number" id="mobile" placeholder="Mobile Number" required>
+    <input type="number" id="age" placeholder="Age (18+ Only)" required>
+    <select id="level" required>
+      <option value="">Select Level</option>
+      <option>Beginner</option>
+      <option>Intermediate</option>
+      <option>Advanced</option>
+    </select>
+    <button type="submit">Register Now</button>
+  </form>
+  <p id="registerMsg"></p>
+</section>
+
+<section id="leaderboard">
+  <h2>Leaderboard</h2>
+  <table>
+    <thead><tr><th>Rank</th><th>Name</th><th>Score</th></tr></thead>
+    <tbody id="leaderboardBody"></tbody>
+  </table>
+</section>
+
+<section id="games">
+  <h2>Games Arena</h2>
+
+  <div class="game-box">
+    <h3>Memory Collapse</h3>
+    <div id="memoryGrid" class="memory-grid"></div>
+    <button onclick="startMemory()">Start</button>
+    <p id="memoryResult"></p>
+  </div>
+
+  <div class="game-box">
+    <h3>Reaction Rush</h3>
+    <div id="reactionBox" class="reaction-box">Wait...</div>
+    <button onclick="startReaction()">Start</button>
+    <p id="reactionResult"></p>
+  </div>
+
+  <div class="game-box">
+    <h3>Target Lock</h3>
+    <div id="targetArea" class="target-area"></div>
+    <button onclick="startTarget()">Start</button>
+    <p id="targetResult"></p>
+  </div>
+
+  <div class="game-box">
+    <h3>Time Trap</h3>
+    <p id="mathQuestion"></p>
+    <input type="number" id="mathAnswer" placeholder="Answer">
+    <button onclick="startMath()">Start</button>
+    <p id="mathResult"></p>
+  </div>
+
+</section>
+
+<script>
+/* SCROLL ANIMATION */
+const sections=document.querySelectorAll("section");
+window.addEventListener("scroll",()=>{ sections.forEach(sec=>{ if(sec.getBoundingClientRect().top < window.innerHeight-100){ sec.classList.add("active"); } }); });
+
+/* GLOBAL VARIABLES */
+let players=[],playerLevel="",currentPlayerIndex=-1,totalScore=0;
+function getLevelScore(){ if(playerLevel==="Beginner") return 10; if(playerLevel==="Intermediate") return 20; if(playerLevel==="Advanced") return 30; return 0; }
+function updateLeaderboard(){
+  players.sort((a,b)=>b.score-a.score);
+  leaderboardBody.innerHTML="";
+  players.forEach((p,i)=>{ leaderboardBody.innerHTML+=`<tr class="${i===0?'top-player':''}"><td>${i+1}</td><td>${p.name}</td><td>${p.score}</td></tr>`; });
+}
+
+/* REGISTRATION */
+document.getElementById("regForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  let name=document.getElementById("name").value.trim();
+  let age=parseInt(document.getElementById("age").value);
+  let level=document.getElementById("level").value;
+  if(age<18){alert("18+ only");return;}
+  if(level===""){alert("Select level");return;}
+  playerLevel=level; totalScore=0;
+  players.push({name:name,score:0}); currentPlayerIndex=players.length-1;
+  updateLeaderboard();
+  document.getElementById("registerMsg").innerText="Registration Successful!";
+  speak("Welcome "+name);
+  this.reset();
+});
+
+/* MEMORY COLLAPSE */
+let seq=[],userSeq=[],active=false;
+function startMemory(){
+  if(playerLevel===""){alert("Register First");return;}
+  seq=[]; userSeq=[]; active=false;
+  memoryGrid.innerHTML="";
+  for(let i=0;i<4;i++){
+    let tile=document.createElement("div");
+    tile.className="memory-tile";
+    tile.onclick=()=>clickTile(i);
+    memoryGrid.appendChild(tile);
+  }
+  for(let i=0;i<4;i++) seq.push(Math.floor(Math.random()*4));
+  let i=0; 
+  let interval=setInterval(()=>{
+    memoryGrid.children[seq[i]].classList.add("active");
+    setTimeout(()=>memoryGrid.children[seq[i]].classList.remove("active"),400);
+    i++; if(i>=seq.length){clearInterval(interval); active=true;}
+  },700);
+}
+function clickTile(i){
+  if(!active) return;
+  userSeq.push(i);
+  if(seq[userSeq.length-1]!==i){
+    memoryResult.innerText="Wrong!"; active=false; return;
+  }
+  if(userSeq.length===seq.length){
+    totalScore+=getLevelScore();
+    players[currentPlayerIndex].score=totalScore;
+    memoryResult.innerText="Memory Win!";
+    memoryResult.classList.add("win-glow");
+    updateLeaderboard();
+    active=false;
+  }
+}
+
+/* REACTION RUSH */
+let reactionStartTime;
+function startReaction(){
+  if(playerLevel===""){alert("Register First");return;}
+  reactionBox.style.background="red";
+  reactionBox.innerText="Wait...";
+  reactionResult.innerText="";
+  setTimeout(()=>{
+    reactionBox.style.background="#00f2ff";
+    reactionBox.innerText="Click!";
+    reactionStartTime=Date.now();
+    reactionBox.onclick=()=>{let t=Date.now()-reactionStartTime;
+      let score=Math.max(50-Math.floor(t/10),5);
+      totalScore+=score;
+      players[currentPlayerIndex].score=totalScore;
+      reactionResult.innerText="Reaction Time: "+t+"ms (+"+score+" pts)";
+      reactionResult.classList.add("win-glow");
+      updateLeaderboard();
+      reactionBox.onclick=null;
+    }
+  },Math.random()*2000+1000);
+}
+
+/* TARGET LOCK */
+let targetInterval;
+function startTarget(){
+  if(playerLevel===""){alert("Register First");return;}
+  targetArea.innerHTML="";
+  targetResult.innerText="";
+  let hits=0;
+  function spawnTarget(){
+    let t=document.createElement("div");
+    t.className="target";
+    t.style.top=Math.random()*160+"px";
+    t.style.left=Math.random()*calcWidth()+"px";
+    t.onclick=()=>{
+      hits++;
+      totalScore+=getLevelScore();
+      players[currentPlayerIndex].score=totalScore;
+      targetResult.innerText="Hits: "+hits+" (+"+getLevelScore()+" pts)";
+      targetResult.classList.add("win-glow");
+      updateLeaderboard();
+      t.remove();
+    }
+    targetArea.appendChild(t);
+  }
+  targetInterval=setInterval(spawnTarget,800);
+  setTimeout(()=>{clearInterval(targetInterval); targetResult.innerText+=" | Target Lock Finished!";},5000);
+}
+function calcWidth(){return targetArea.offsetWidth-40;}
+
+/* TIME TRAP */
+let currentAnswer;
+function startMath(){
+  if(playerLevel===""){alert("Register First");return;}
+  let a=Math.floor(Math.random()*20+1);
+  let b=Math.floor(Math.random()*20+1);
+  currentAnswer=a+b;
+  mathQuestion.innerText="Solve: "+a+" + "+b;
+  mathResult.innerText="";
+  mathAnswer.value="";
+}
+document.getElementById("mathAnswer").addEventListener("keyup",(e)=>{
+  if(e.key==="Enter"){
+    if(parseInt(mathAnswer.value)===currentAnswer){
+      totalScore+=getLevelScore();
+      players[currentPlayerIndex].score=totalScore;
+      mathResult.innerText="Correct! +"+getLevelScore()+" pts";
+      mathResult.classList.add("win-glow");
+      updateLeaderboard();
+    } else { mathResult.innerText="Wrong!"; }
+  }
+});
+
+/* MUSIC */
+let music=document.getElementById("bgMusic"),isPlaying=false;
+function toggleMusic(){
+  if(!isPlaying){music.play(); musicToggle.innerText="🔇 Music OFF";}
+  else{music.pause(); musicToggle.innerText="🔊 Music ON";}
+  isPlaying=!isPlaying;
+}
+
+/* SPEAK */
+function speak(text){let speech=new SpeechSynthesisUtterance(text); window.speechSynthesis.speak(speech);}
+
+/* HERO ANIMATION */
+window.addEventListener("load",()=>{ document.querySelector(".hero").classList.add("active"); });
+
+/* THEME TOGGLE */
+let isLight=false;
+function toggleTheme(){
+  document.body.classList.toggle("light");
+  isLight=!isLight;
+  themeToggle.innerText=isLight?"🌙 Dark Mode":"🌞 Light Mode";
+}
+</script>
+
+</body>
+</html>
